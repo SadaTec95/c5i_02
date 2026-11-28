@@ -61,6 +61,28 @@ docs/
   ARCHITECTURE.md
 ```
 
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    Page["app/page.tsx"] --> Board["Board.tsx<br/>state, add form, drag handlers"]
+    Board --> Column["Column.tsx<br/>droppable + sortable list"]
+    Column --> Card["IssueCard.tsx<br/>draggable card, status select"]
+  end
+  Board -- "fetch JSON" --> Routes
+  subgraph Server["Next.js route handlers"]
+    Routes["app/api/issues/**<br/>app/api/columns/[status]/reorder"]
+  end
+  Routes --> Store["lib/store.ts<br/>in-memory Map&lt;id, Issue&gt;"]
+  Types["lib/types.ts<br/>STATUSES, Status, Issue"] -.-> Board
+  Types -.-> Routes
+  Types -.-> Store
+```
+
+The browser renders the board and sends changes over `fetch`. Route handlers parse
+requests and call the store. Nothing is persisted outside process memory.
+
 ## API
 
 All bodies are JSON. Errors return `{ "error": string }`.
